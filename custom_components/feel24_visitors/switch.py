@@ -5,12 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from homeassistant.components.notify.const import (
-    ATTR_MESSAGE,
-    ATTR_TITLE,
-    DOMAIN as NOTIFY_DOMAIN,
-    SERVICE_SEND_MESSAGE,
-)
+from homeassistant.components.notify.const import DOMAIN as NOTIFY_DOMAIN
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory, STATE_ON
@@ -183,12 +178,14 @@ class Feel24VisitorNotificationSwitch(
             return
 
         try:
+            # Use the public action names to remain compatible with Core versions
+            # that predate the notify enums without importing deprecated aliases.
             await self.hass.services.async_call(
                 NOTIFY_DOMAIN,
-                SERVICE_SEND_MESSAGE,
+                "send_message",
                 {
-                    ATTR_TITLE: self._center_name,
-                    ATTR_MESSAGE: notification_message(count, self._center_name),
+                    "title": self._center_name,
+                    "message": notification_message(count, self._center_name),
                 },
                 blocking=True,
                 target={"entity_id": resolved_targets},
